@@ -126,14 +126,19 @@ Revision checks reject writes from stale manager instances before sending anothe
 
 ## CLI usage
 
-Use the Python example above to seal a note offline. The CLI's `seal` command looks up the gateway-assigned owner locator using a provisioned `WM_CRYSTAL_TOKEN` or a protected `--token-file`.
+Use `--offline` to seal a file locally with no account or network call (published PyPI is `0.1.1`; this checkout is `0.2.0.dev0`). Omit `--offline` and set `WM_CRYSTAL_TOKEN` (or `--token-file`) when sealing for a hosted gateway-assigned owner locator.
 
 ```bash
-# Generate a key file for a new trial
+# Generate a key file and a sample plaintext input
 whitemagic-crystal genkey --out crystal.key
+printf 'The first Crystal note is violet.\n' > input.txt
 
-# Seal a file for the authenticated owner
-whitemagic-crystal seal --file input.txt --key crystal.key --out crystal.json
+# Seal locally without WM_CRYSTAL_TOKEN (source candidate / next release)
+whitemagic-crystal seal --offline --tenant local --file input.txt --key crystal.key --out crystal.json
+
+# Or seal for a hosted authenticated owner locator
+# export WM_CRYSTAL_TOKEN="<your-wm-token>"
+# whitemagic-crystal seal --file input.txt --key crystal.key --out crystal.json
 
 # Open the saved envelope locally
 whitemagic-crystal unseal --envelope crystal.json --key crystal.key

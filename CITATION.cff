@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "whitemagic-crystal"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - name: "WhiteMagic Labs"
+  - given-names: "Lucas"
+    family-names: "Bailey"
+repository-code: "https://github.com/lbailey94/whitemagic-crystal"
+url: "https://pypi.org/project/whitemagic-crystal/"
+license: MIT
+version: "0.1.1"
+date-released: "2026-11-20"
+keywords:
+  - client-side encryption
+  - ai agents
+  - memory integrity
+  - aead
+  - whitemagic

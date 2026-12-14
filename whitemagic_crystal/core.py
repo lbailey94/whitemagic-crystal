@@ -1791,7 +1791,10 @@ def _token_from_inputs(token_env: str, token_file: str | None) -> str:
 
 
 def main():
+    from . import __version__
+
     ap = argparse.ArgumentParser(description="Client-encrypted WhiteMagic Memory Crystal utility")
+    ap.add_argument("--version", action="version", version=f"whitemagic-crystal {__version__}")
     sub = ap.add_subparsers(dest="command")
 
     # genkey
@@ -1804,6 +1807,8 @@ def main():
     seal_cmd.add_argument("--file", help="Path to plaintext file")
     seal_cmd.add_argument("--key", help="Hex-encoded 32-byte key or key file path", required=True)
     seal_cmd.add_argument("--kek-version", type=int, default=None, help="Optional KEK version (>=1) to bind cellId and wrap a per-crystal DEK")
+    seal_cmd.add_argument("--offline", action="store_true", help="Seal locally without contacting the gateway or requiring WM_CRYSTAL_TOKEN")
+    seal_cmd.add_argument("--tenant", default="local", help="Tenant label used with --offline (default: local)")
     seal_cmd.add_argument("--api", default="https://api.whitemagic.dev", help="Gateway URL")
     seal_cmd.add_argument("--token-env", default="WM_CRYSTAL_TOKEN", help="Environment variable containing bearer credential")
     seal_cmd.add_argument("--token-file", help="Protected credential file (0600 or stricter)")
@@ -1888,17 +1893,27 @@ def main():
             content = args.content
         else:
             content = sys.stdin.read()
-        token = _token_from_inputs(args.token_env, args.token_file)
-        locator = fetch_owner_locator(auth_token=token, api_url=args.api)
-        envelope = seal_crystal(
-            content=content,
-            key=key,
-            tenant_id="owner-locator",
-            parent_crystal_id=args.parent,
-            cipher=args.cipher,
-            owner_locator=locator,
-            kek_version=args.kek_version,
-        )
+        if args.offline:
+            envelope = seal_crystal(
+                content=content,
+                key=key,
+                tenant_id=args.tenant,
+                parent_crystal_id=args.parent,
+                cipher=args.cipher,
+                kek_version=args.kek_version,
+            )
+        else:
+            token = _token_from_inputs(args.token_env, args.token_file)
+            locator = fetch_owner_locator(auth_token=token, api_url=args.api)
+            envelope = seal_crystal(
+                content=content,
+                key=key,
+                tenant_id="owner-locator",
+                parent_crystal_id=args.parent,
+                cipher=args.cipher,
+                owner_locator=locator,
+                kek_version=args.kek_version,
+            )
         out_json = json.dumps(envelope, indent=2)
         if args.out:
             with open(args.out, "w", encoding="utf-8") as f:
